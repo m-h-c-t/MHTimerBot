@@ -593,6 +593,11 @@ function getFilters(tester, availableFilters = filters) {
         );
         if (currentEvent) return [currentEvent];
     }
+    const exactCodeMatch = availableFilters.find(
+        filter => filter.code_name.toLowerCase() === normalizedTester,
+    );
+    if (exactCodeMatch) return [exactCodeMatch];
+
     const searchTerm = asFilterSearchTerm(normalizedTester);
     return sortFiltersByStartTime(
         getSearchedEntity(searchTerm, availableFilters, availableFilters.length),
