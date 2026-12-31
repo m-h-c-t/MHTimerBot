@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { getSearchedEntity } from '../../src/modules/search-helpers.js';
 import {
-    // extractEventFilter,
+    extractEventFilter,
     // findThing,
     // formatConvertibles,
     // formatLoot,
@@ -89,6 +89,14 @@ test('getMice', suite => {
             `should return undefined for random and empty stuff - ${typeof input}`,
         ));
     });
+});
+
+test('extractEventFilter - preserves explicit uncached filter codes', suite => {
+    const { tokens, filter } = extractEventFilter(['-e', 'ny_26', 'Firework Sugar Cookie']);
+    suite.plan(2);
+
+    suite.equal(filter.code_name, 'ny_26', 'passes the explicit filter code through when it is not cached');
+    suite.deepEqual(tokens, ['Firework Sugar Cookie'], 'removes the filter flag and code from the search terms');
 });
 
 /*

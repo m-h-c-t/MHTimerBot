@@ -56,6 +56,31 @@ test('database filter search - returns multiple matching event filters', suite =
     suite.equal(sortedMatches[0].display_name, 'Halloween 2026', 'prioritizes the most recent event');
 });
 
+test('database filter search - exact codes take precedence over substring matches', suite => {
+    const filters = [
+        new DatabaseFilter('ny_26', {
+            display_name: 'New Year 2026',
+            start_time: '1767110190',
+        }),
+        new DatabaseFilter('lny_26', {
+            display_name: 'Lunar New Year 2026',
+            start_time: '1770757200',
+        }),
+    ];
+    suite.plan(2);
+
+    suite.deepEqual(
+        getFilters('ny_26', filters).map(filter => filter.code_name),
+        ['ny_26'],
+        'returns the exact code match instead of a newer code containing that substring',
+    );
+    suite.deepEqual(
+        getFilters('NY_26', filters).map(filter => filter.code_name),
+        ['ny_26'],
+        'matches exact codes case-insensitively',
+    );
+});
+
 test('database filter search - empty query returns only filters without an end time', suite => {
     const filters = [
         new DatabaseFilter('halloween_2026', {

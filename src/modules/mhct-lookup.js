@@ -593,6 +593,11 @@ function getFilters(tester, availableFilters = filters) {
         );
         if (currentEvent) return [currentEvent];
     }
+    const exactCodeMatch = availableFilters.find(
+        filter => filter.code_name.toLowerCase() === normalizedTester,
+    );
+    if (exactCodeMatch) return [exactCodeMatch];
+
     const searchTerm = asFilterSearchTerm(normalizedTester);
     return sortFiltersByStartTime(
         getSearchedEntity(searchTerm, availableFilters, availableFilters.length),
@@ -622,7 +627,7 @@ function getFilter(tester) {
 /**
  * Processes the given tokens, extracting the event filter if possible.
  * @param {string[]} tokens user-specified command arguments, one of which may be a filter identifier
- * @returns {{ tokens: string[], filter: DatabaseFilter|null }} Unused tokens and the filter, if any
+ * @returns {{ tokens: string[], filter: {code_name: string}|null }} Unused tokens and the filter, if any
  */
 function extractEventFilter(tokens) {
     // The filter term must immediately follow the introducer token or be the first token.
@@ -631,6 +636,9 @@ function extractEventFilter(tokens) {
     let filter = null;
     if (filterIndex < tokens.length) {
         filter = getFilter(tokens[filterIndex]);
+        if (!filter && introducerIndex !== -1) {
+            filter = { code_name: tokens[filterIndex] };
+        }
     }
 
     // Construct the remaining (unused) tokens from all input tokens except the one that produced the filter

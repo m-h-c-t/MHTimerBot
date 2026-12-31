@@ -2,7 +2,14 @@ import test from 'tape';
 import sinon from 'sinon';
 import { MessageFlags } from 'discord.js';
 
-import { command } from '../../src/commands/ifind.js';
+import { command, resolveLootTimeFilter } from '../../src/commands/ifind.js';
+
+test('commands - find-loot preserves filter codes when the filter cache has no match', suite => {
+    suite.plan(2);
+
+    suite.equal(resolveLootTimeFilter('ny_26'), 'ny_26', 'passes an unrecognized filter code through to MHCT');
+    suite.equal(resolveLootTimeFilter(null), 'all_time', 'defaults to all-time when no filter was requested');
+});
 
 test('commands - ifind slash command registration', suite => {
     const slashCommand = command.slashCommand.toJSON();

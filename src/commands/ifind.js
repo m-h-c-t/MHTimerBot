@@ -130,7 +130,7 @@ async function interact(interaction) {
 
     const requestedFilter = interaction.options.getString('filter');
     const results = await formatLoot(!isPublic, allLoot[0], {
-        timefilter: getFilter(requestedFilter)?.code_name || 'all_time',
+        timefilter: resolveLootTimeFilter(requestedFilter),
     });
     const pages = splitMessageRegex(results, { maxLength: 1800, prepend: '```', append: '```' });
     await interaction.editReply({ content: pages[0] });
@@ -140,6 +140,10 @@ async function interact(interaction) {
             flags: isPublic ? undefined : MessageFlags.Ephemeral,
         });
     }
+}
+
+function resolveLootTimeFilter(requestedFilter) {
+    return getFilter(requestedFilter)?.code_name || requestedFilter || 'all_time';
 }
 
 const slashCommand = new SlashCommandBuilder()
@@ -174,3 +178,5 @@ export const command = {
     interactionHandler: interact,
     execute: doIFIND,
 };
+
+export { resolveLootTimeFilter };
